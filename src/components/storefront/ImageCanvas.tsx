@@ -19,7 +19,7 @@ export function ImageCanvas({
       aria-label={alt || undefined}
       style={src && !useImage ? { backgroundImage: `url("${src}")` } : undefined}
     >
-      {useImage && <Image src={src} alt="" fill sizes={sizes} unoptimized={!src.startsWith("/") || src.startsWith("//")} />}
+      {useImage && <Image src={src} alt="" fill sizes={sizes} unoptimized={!src.startsWith("/") || src.startsWith("//") || src.startsWith("/api/media/")} />}
     </div>
   );
 }

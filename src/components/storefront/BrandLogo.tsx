@@ -14,6 +14,6 @@ export function BrandLogo({ copyId, src, size = 80, loading = "lazy" }: {
   return override ? (
     <span className="brand-wordmark">{override}</span>
   ) : (
-    <Image className="brand-logo" src={src} alt="" width={size} height={size} loading={loading} unoptimized={!src.startsWith("/")} />
+    <Image className="brand-logo" src={src} alt="" width={size} height={size} loading={loading} unoptimized={!src.startsWith("/") || src.startsWith("//") || src.startsWith("/api/media/")} />
   );
 }

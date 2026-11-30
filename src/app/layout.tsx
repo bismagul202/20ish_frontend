@@ -19,9 +19,10 @@ const geistSans = Geist({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { copy } = await getStorefront().catch(() => ({ copy: {} }));
+  const { copy, banners } = await getStorefront().catch(() => ({ copy: {}, banners: [] }));
   const text = (id: string, fallback: string) => formatStorefrontCopy(copy, id, fallback);
   return {
+    icons: { icon: bannerImage(banners, "site-icon", "/favicon.ico") },
     title: {
       default: text("site.seo-title", `${storefrontBrand.name} | ${storefrontBrand.primaryTagline.join(" ")}`),
       template: text("site.seo-template", `%s | ${storefrontBrand.name}`),
