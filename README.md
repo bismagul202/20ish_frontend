@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TWENTYFINDS Frontend
 
-## Getting Started
+Next.js App Router application using TypeScript and Tailwind CSS.
 
-First, run the development server:
+## Run locally
 
-```bash
+```powershell
+npm install
+Copy-Item .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. Set the server-only `LARAVEL_ORIGIN` in `.env.local` to the Laravel origin without `/api`. Next.js reads published CMS content from Laravel and proxies same-domain requests for `/api`, `/admin` and CMS assets. The default Laravel origin is `http://localhost:8000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/` — App Router routes and global styles
+- `src/components/storefront/` — shared navigation, catalog, and content UI
+- `src/features/storefront/` — local catalog data and preview shopping state
+- `src/lib/` — shared utilities and API configuration
+- `src/types/` — shared TypeScript types
 
-## Learn More
+## Storefront preview
 
-To learn more about Next.js, take a look at the following resources:
+The storefront reads published catalogue and content data from Laravel. Search, filters and sorting run against the loaded catalogue in the browser. Contact uses the existing API and confirms receipt only after acknowledgement. Newsletter sign-up, accounts and checkout are unavailable.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Shop results and homepage product sections are empty until products are published. Collection guides use frontend fallbacks when no CMS page is published. The Personalisation and Wedding & Nikah guides support browsing and enquiries. Customisation, proof approval and bespoke order workflows are future work.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Cart and wishlist persistence
 
-## Deploy on Vercel
+The cart and wishlist use in-memory React state. Items stay available during client-side navigation while the storefront provider stays mounted. A full reload, a new tab or closing the browsing session starts with empty lists. There is no browser storage, account synchronisation or server-side cart.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The subtotal is calculated from published catalogue prices for display. Delivery charges are unavailable and checkout is disabled. Persistent carts and server-validated pricing and delivery belong to a future commerce phase.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Supporting content for owner review
+
+The fallback Privacy Policy, Terms and Conditions, and Returns and Refunds pages are draft preview copy. Before launch, the owner should confirm and publish the business and contact details, actual data handling and retention, sales terms, and returns eligibility, timing and process. Delivery destinations, charges and time estimates also need confirmation. Review published CMS overrides alongside these drafts, since published content takes precedence.
