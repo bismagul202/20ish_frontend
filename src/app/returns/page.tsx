@@ -38,8 +38,8 @@ export default function ReturnsPage() {
           },
         ]}
         links={[
-          { href: "/faq", label: <StorefrontText id="returns.faq-link" fallback="Read the FAQs" /> },
-          { href: "/contact", label: <StorefrontText id="content.contact-us" fallback="Contact us" /> },
+          { linkId: "returns-faq", href: "/faq", label: <StorefrontText id="returns.faq-link" fallback="Read the FAQs" /> },
+          { href: "/contact?topic=returns", label: <StorefrontText id="content.contact-us" fallback="Contact us" /> },
         ]}
       />
   );

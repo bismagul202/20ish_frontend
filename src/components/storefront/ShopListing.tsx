@@ -3,8 +3,7 @@ import { StorefrontText, useStorefrontCopy } from "@/features/storefront/Storefr
 
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { StoreCategory, StoreProduct } from "@/features/storefront/data";
-import { catalogueBudget, catalogueSort, filterCatalogue } from "@/features/storefront/catalogue";
-import Link from "next/link";
+import { catalogueBudget, catalogueSort, categoryBranch, filterCatalogue } from "@/features/storefront/catalogue";
 import { ProductGrid } from "./ProductGrid";
 import { Icon } from "./Icon";
 
@@ -16,6 +15,7 @@ export function ShopListing({
   collection = false,
   newOnly = false,
   heading,
+  previewSection,
   emptyState,
   initialCategory = "all",
   initialQuery = "",
@@ -28,6 +28,7 @@ export function ShopListing({
   collection?: boolean;
   newOnly?: boolean;
   heading?: ReactNode;
+  previewSection?: string;
   emptyState?: { title: ReactNode; message: ReactNode };
   initialCategory?: string;
   initialQuery?: string;
@@ -41,17 +42,27 @@ export function ShopListing({
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState(
-    categories.some(({ slug }) => slug === initialCategory) ? initialCategory : "all",
-  );
+  const mainCategories = collection ? categories : categories.filter(({ parentSlug }) => !parentSlug);
+  const [category, setCategory] = useState(() => {
+    if (collection) return categories.some(({ slug }) => slug === initialCategory) ? initialCategory : "all";
+    if (initialCategory === "all") return "all";
+    return mainCategories.find(({ slug }) => categoryBranch(categories, slug).has(initialCategory))?.slug ?? "all";
+  });
+  const [subcategory, setSubcategory] = useState(!collection && category !== "all" && initialCategory !== category ? initialCategory : "all");
+  const subcategories = useMemo(() => {
+    if (collection || category === "all") return [];
+    const branch = categoryBranch(categories, category);
+    return categories.filter(({ slug }) => slug !== category && branch.has(slug));
+  }, [categories, category, collection]);
+  const selectedCategory = subcategories.some(({ slug }) => slug === subcategory) ? subcategory : category;
   const [sort, setSort] = useState(catalogueSort(initialSort));
   const [budget, setBudget] = useState(catalogueBudget(initialBudget));
   const [dealsOnly, setDealsOnly] = useState(initialDeals);
   const defaultSort = newOnly ? "new" : "featured";
 
   const visibleProducts = useMemo(() => filterCatalogue(products, categories, {
-    query, category, budget, sort, dealsOnly,
-  }), [budget, categories, category, dealsOnly, products, query, sort]);
+    query, category: selectedCategory, budget, sort, dealsOnly,
+  }), [budget, categories, selectedCategory, dealsOnly, products, query, sort]);
   const activeFilters = Boolean(query.trim() || category !== "all" || budget !== "all" || sort !== defaultSort || dealsOnly);
   const pageCount = Math.max(1, Math.ceil(visibleProducts.length / pageSize));
   const currentPage = Math.min(page, pageCount);
@@ -60,7 +71,6 @@ export function ShopListing({
   const pages = [...new Set([1, currentPage - 1, currentPage, currentPage + 1, pageCount])]
     .filter((number) => number >= 1 && number <= pageCount)
     .sort((a, b) => a - b);
-  const departments = categories.filter(({ parentSlug }) => !parentSlug);
   const countLabel = visibleProducts.length === 1 ? "find" : "finds";
   const countNamespace = collection ? "category" : "shop";
   const empty = products.length > 0
@@ -83,6 +93,7 @@ export function ShopListing({
     setPage(1);
     setQuery("");
     setCategory("all");
+    setSubcategory("all");
     setBudget("all");
     setSort(defaultSort);
     setDealsOnly(false);
@@ -107,15 +118,22 @@ export function ShopListing({
             onChange={(event) => { setPage(1); setQuery(event.target.value); }}
           />
         </label>
-        {categories.length > (collection ? 1 : 0) && <label className="filter-select">
+        {mainCategories.length > (collection ? 1 : 0) && <label className="filter-select">
           <span className="catalogue-filter-label"><StorefrontText id="shop.filter-by-category" fallback="Filter by category" /></span>
-          <select value={category} onChange={(event) => { setPage(1); setCategory(event.target.value); }}>
+          <select value={category} onChange={(event) => { setPage(1); setCategory(event.target.value); setSubcategory("all"); }}>
             <option value="all"><StorefrontText id="shop.all-categories" fallback="All categories" /></option>
-            {categories.map((item) => (
+            {mainCategories.map((item) => (
               <option value={item.slug} key={item.slug}>
                 {item.name}
               </option>
             ))}
+          </select>
+        </label>}
+        {subcategories.length > 0 && <label className="filter-select">
+          <span className="catalogue-filter-label"><StorefrontText id="shop.filter-by-subcategory" fallback="Filter by subcategory" /></span>
+          <select value={selectedCategory === category ? "all" : selectedCategory} onChange={(event) => { setPage(1); setSubcategory(event.target.value); }}>
+            <option value="all"><StorefrontText id="shop.all-subcategories" fallback="All subcategories" /></option>
+            {subcategories.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
           </select>
         </label>}
         <label className="filter-select">
@@ -202,19 +220,11 @@ export function ShopListing({
   );
 
   return (
-    <div className="catalogue-page catalogue-results">
+    <div className="catalogue-page catalogue-results" data-cms-section={previewSection}>
       <div className="catalogue-listing">
         <aside className="catalogue-filter-sidebar" aria-labelledby={filtersId}>
           <h2 id={filtersId}><StorefrontText id="shop.search-and-filters" fallback="Search & filters" /></h2>
           {filterControls}
-          {!collection && !newOnly && departments.length > 0 && (
-            <details className="catalogue-departments">
-              <summary><StorefrontText id="shop.browse-categories" fallback="Browse all categories" /></summary>
-              <nav className="catalogue-category-links" aria-label={copy("shop.browse-categories", "Browse categories")}>
-                {departments.map(({ slug, name }) => <Link key={slug} href={`/categories/${slug}`}>{name}</Link>)}
-              </nav>
-            </details>
-          )}
         </aside>
         <div className="catalogue-listing-results">{results}</div>
       </div>

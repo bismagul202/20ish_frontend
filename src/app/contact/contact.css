@@ -78,16 +78,28 @@
 .contact-help { align-self: start; border-block-start: 2px solid var(--maroon); padding-block-start: var(--space-5); }
 .contact-help h2 { font-size: clamp(23px, 2.8vw, 34px); }
 .contact-direct {
+  display: grid;
+  gap: var(--space-2);
   margin-block-end: var(--space-5);
+}
+.contact-channel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
   padding: var(--space-3);
   border: var(--card-border);
   border-radius: var(--radius-md);
   background: var(--white);
+  color: var(--maroon);
+  font-size: 15px;
 }
-.contact-direct .contact-whatsapp { display: flex; align-items: center; gap: var(--space-2); min-height: 40px; color: var(--maroon); font-size: 15px; font-weight: 650; }
-.contact-whatsapp svg:first-child { flex: none; }
-.contact-whatsapp svg:last-child { flex: none; margin-inline-start: auto; }
-.contact-whatsapp:hover { text-decoration: underline; text-underline-offset: 3px; }
+.contact-channel-copy { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.contact-channel-copy strong { font-weight: 650; }
+.contact-channel-copy > span { color: var(--muted); font-size: 14px; }
+.contact-channel:hover { border-color: var(--line-emphasis); background: var(--ivory); }
+.contact-channel:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: 3px; }
 .contact-help nav a {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

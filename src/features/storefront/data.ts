@@ -3,11 +3,22 @@ export type StoreCategory = {
   name: string;
   description: string;
   image: string;
+  banner?: string;
   tint: string;
   mark: string;
   parentSlug?: string;
   metaTitle?: string | null;
   metaDescription?: string | null;
+};
+
+export type ProductOptionStyle = "simple" | "design" | "colour" | "colour_size" | "design_colour" | "variant_list";
+
+export type StoreVariant = {
+  id: number;
+  name: string;
+  price: number;
+  inStock?: boolean;
+  options?: Partial<Record<"design" | "color" | "color_hex" | "size", string>>;
 };
 
 export type StoreProduct = {
@@ -21,8 +32,13 @@ export type StoreProduct = {
   rating: number;
   reviewCount: number;
   categoryName?: string;
+  tags?: string[];
   images?: { src: string; alt: string }[];
-  variants?: { id: number; name: string; price: number }[];
+  inStock?: boolean;
+  variants?: StoreVariant[];
+  optionStyle?: ProductOptionStyle | null;
+  shortDescription?: string | null;
+  details?: Partial<Record<"highlights" | "material" | "measurements" | "care" | "contents" | "personalisation", string>>;
   image: string;
   label?: string;
   collections: ("trending" | "bestseller" | "new")[];

@@ -1,11 +1,19 @@
 "use client";
+import { CmsLink } from "@/components/storefront/CmsLink";
+
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import Link from "next/link";
 import { StorefrontText, useStorefrontCopy } from "@/features/storefront/StorefrontCopy";
+import type { StoreProduct } from "@/features/storefront/data";
 
-export function ProductInformation({ description, category, variant }: {
+const detailLabels = {
+  material: "Material or fabric", measurements: "Dimensions or size guide", care: "Care instructions",
+  contents: "What’s included", personalisation: "Personalisation information",
+} as const;
+
+export function ProductInformation({ description, details, category, variant }: {
   description: string;
+  details?: StoreProduct["details"];
   category: string;
   variant?: string;
 }) {
@@ -50,18 +58,25 @@ export function ProductInformation({ description, category, variant }: {
         <p className="detail-description">
           {description.trim() || <StorefrontText id="product.description-unavailable" fallback="A description hasn’t been published for this item yet." />}
         </p>
+        {details?.highlights && <ul className="product-feature-list">
+          {details.highlights.split(/\n/).map((line) => line.trim()).filter(Boolean).map((line, index) => <li key={index}>{line}</li>)}
+        </ul>}
       </div>
       <div role="tabpanel" tabIndex={0} id={`${id}-panel-1`} aria-labelledby={`${id}-tab-1`} hidden={active !== 1}>
         <dl className="product-information-details">
           <div><dt><StorefrontText id="product.detail-category" fallback="Category" /></dt><dd>{category}</dd></div>
           {variant && <div><dt><StorefrontText id="product.option" fallback="Option" /></dt><dd>{variant}</dd></div>}
+          {Object.entries(detailLabels).map(([key, label]) => {
+            const value = details?.[key as keyof typeof detailLabels];
+            return value ? <div key={key}><dt>{label}</dt><dd className="cms-page-copy">{value}</dd></div> : null;
+          })}
         </dl>
       </div>
       <div role="tabpanel" id={`${id}-panel-2`} aria-labelledby={`${id}-tab-2`} hidden={active !== 2}>
         <p className="detail-description"><StorefrontText id="product.delivery-summary" fallback="See our UK delivery and returns pages for the latest information." /></p>
         <div className="product-information-links">
-          <Link href="/shipping" className="text-link"><StorefrontText id="product.delivery-details-at-checkout" fallback="Delivery information" /></Link>
-          <Link href="/returns" className="text-link"><StorefrontText id="product.easy-returns-information" fallback="Returns information" /></Link>
+          <CmsLink linkId="product-delivery" href="/shipping" className="text-link"><StorefrontText id="product.delivery-details-at-checkout" fallback="Delivery information" /></CmsLink>
+          <CmsLink linkId="product-returns" href="/returns" className="text-link"><StorefrontText id="product.easy-returns-information" fallback="Returns information" /></CmsLink>
         </div>
       </div>
     </div>

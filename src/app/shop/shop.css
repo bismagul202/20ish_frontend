@@ -68,21 +68,6 @@
   font-weight: 650;
 }
 .shop-view-switch a:is(:hover, [aria-current="page"]) { border-color: var(--maroon); color: var(--maroon); }
-.shop-view-departments { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
-.shop-view-departments a {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 38px;
-  padding: 4px var(--space-3);
-  border: var(--card-border);
-  border-radius: 999px;
-  color: var(--burgundy);
-  background: var(--white);
-  font-size: 13px;
-}
-.shop-view-departments a:hover { background: var(--blush); }
-.shop-view-departments svg { flex: none; }
 .shop-view--new .catalogue-results .empty-state { border: 0; background: #f4e5e86b; }
 .shop-view--new .catalogue-results .empty-state-mark { display: none; }
 

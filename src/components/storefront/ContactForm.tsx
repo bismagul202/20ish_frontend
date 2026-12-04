@@ -5,9 +5,27 @@ import { apiUrlFor } from "@/lib/api";
 import { useRef, useState, type FormEvent } from "react";
 import { Icon } from "./Icon";
 
-export function ContactForm({ collection }: { collection?: string }) {
+const partnershipTopics = [
+  ["partnership", "Partnership"],
+  ["wholesale", "Wholesale and bulk"],
+  ["stockist", "Retail stockist"],
+] as const;
+const supportTopics = [
+  ["support", "Customer support"],
+  ["delivery", "Delivery"],
+  ["returns", "Returns and refunds"],
+  ["complaint", "Complaint"],
+] as const;
+
+export function ContactForm({ collection, partnership = false, topic, messageOpening }: {
+  collection?: string;
+  partnership?: boolean;
+  topic?: string;
+  messageOpening?: string;
+}) {
   const copy = useStorefrontCopy();
   const submitting = useRef(false);
+  const submission = useRef<{ signature: string; token: string } | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "invalid" | "error">("idle");
 
   async function submitForm(event: FormEvent<HTMLFormElement>) {
@@ -16,6 +34,10 @@ export function ContactForm({ collection }: { collection?: string }) {
 
     const form = event.currentTarget;
     const fields = Object.fromEntries(new FormData(form));
+    const signature = JSON.stringify(fields);
+    if (submission.current?.signature !== signature && globalThis.crypto?.randomUUID) {
+      submission.current = { signature, token: globalThis.crypto.randomUUID() };
+    }
     submitting.current = true;
     setStatus("sending");
 
@@ -23,7 +45,7 @@ export function ContactForm({ collection }: { collection?: string }) {
       const response = await fetch(apiUrlFor("contact"), {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(fields),
+        body: JSON.stringify({ ...fields, submission_token: submission.current?.token }),
         signal: AbortSignal.timeout(10000),
       });
       if (response.status === 422) {
@@ -35,6 +57,7 @@ export function ContactForm({ collection }: { collection?: string }) {
         return;
       }
 
+      submission.current = null;
       form.reset();
       setStatus("sent");
     } catch {
@@ -62,15 +85,19 @@ export function ContactForm({ collection }: { collection?: string }) {
           />
         </label>
       </div>
-      <label><StorefrontText id="contact.what-can-we-help-with" fallback="What can we help with?" /><select name="topic" defaultValue={collection ? "product" : "general"}>
-          <option value="general"><StorefrontText id="contact.a-general-question" fallback="A general question" /></option>
-          <option value="order"><StorefrontText id="contact.an-order-question" fallback="An order question" /></option>
-          <option value="product"><StorefrontText id="contact.a-product-question" fallback="A product question" /></option>
-          <option value="feedback"><StorefrontText id="contact.feedback-or-something-else" fallback="Feedback or something else" /></option>
+      <label><StorefrontText id="contact.what-can-we-help-with" fallback="What can we help with?" />
+        <select name="topic" defaultValue={topic ?? (partnership ? "partnership" : collection ? "product" : "general")}>
+          {partnership ? partnershipTopics.map(([value, label]) => <option key={value} value={value}>{label}</option>) : <>
+            <option value="general"><StorefrontText id="contact.a-general-question" fallback="A general question" /></option>
+            <option value="order"><StorefrontText id="contact.an-order-question" fallback="An order question" /></option>
+            <option value="product"><StorefrontText id="contact.a-product-question" fallback="A product question" /></option>
+            <option value="feedback"><StorefrontText id="contact.feedback-or-something-else" fallback="Feedback or something else" /></option>
+            {supportTopics.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </>}
         </select>
       </label>
       <label><StorefrontText id="contact.your-message" fallback="Your message" /><textarea name="message" rows={6} minLength={5} maxLength={4000} required placeholder={copy("contact.write-your-message-here", "Write your message here...")}
-        defaultValue={collection ? copy("contact.collection-enquiry-opening", "Hello 20ISH, I have a question about {collection}.\n\n", { collection }) : undefined} />
+        defaultValue={messageOpening ?? (collection ? copy("contact.collection-enquiry-opening", "Hello 20ISH, I have a question about {collection}.\n\n", { collection }) : undefined)} />
       </label>
       <div hidden aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
       <button type="submit" className="button button-dark" disabled={status === "sending"}>

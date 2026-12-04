@@ -1,5 +1,6 @@
 import { formatStorefrontCopy } from "@/features/storefront/copy-text";
 import { StorefrontText } from "@/features/storefront/StorefrontCopy";
+import { pageSeo } from "@/features/storefront/seo";
 import { getStorefront } from "@/features/storefront/cms";
 import { Suspense } from "react";
 import type { Metadata } from "next";
@@ -10,6 +11,7 @@ import { ShopListing } from "@/components/storefront/ShopListing";
 import { categoryBranch } from "@/features/storefront/catalogue";
 import { RouteSkeleton } from "@/components/storefront/RouteSkeleton";
 import { categories as sampleCategories } from "@/features/storefront/data";
+import { UpcomingCategoryPage } from "@/components/storefront/UpcomingCategoryPage";
 
 export function generateStaticParams() {
   return sampleCategories.map((category) => ({ slug: category.slug }));
@@ -21,13 +23,23 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { categories } = await getStorefront();
+  const { categories, upcomingCategories = [], pageMetadata, storefrontUrl, globalSettings } = await getStorefront();
   const category = categories.find((item) => item.slug === slug);
+  const upcoming = upcomingCategories.find((item) => item.slug === slug);
 
-  return {
+  const path = `/categories/${slug}`;
+  const metadata = pageSeo({
+    ...(upcoming ? {
+      title: upcoming.metaTitle ?? `${upcoming.name} · Coming soon`,
+      description: upcoming.metaDescription ?? upcoming.comingSoonDescription ?? (upcoming.description || undefined),
+    } : {
     title: category?.metaTitle ?? category?.name ?? "Category",
     description: category?.metaDescription ?? category?.description,
-  };
+    }),
+  }, pageMetadata?.[path], storefrontUrl, globalSettings?.social_image);
+  return (!category && !upcoming) || (upcoming && !upcoming.indexable)
+    ? { ...metadata, robots: { index: false, follow: true } }
+    : metadata;
 }
 
 export default function CategoryPage({
@@ -48,7 +60,9 @@ async function CategoryContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { categories, products, copy, previewCatalog } = await getStorefront();
+  const { categories, upcomingCategories = [], products, copy, previewCatalog } = await getStorefront();
+  const upcoming = upcomingCategories.find((item) => item.slug === slug);
+  if (upcoming) return <UpcomingCategoryPage category={upcoming} />;
   const category = categories.find((item) => item.slug === slug);
 
   if (!category) {
@@ -64,7 +78,7 @@ async function CategoryContent({
   return (
     <div className="category-page">
       <header className={`category-hero category-hero-${category.tint}`}>
-        <ImageCanvas src={category.image} alt="" className="category-hero-image" sizes="100vw" />
+        <ImageCanvas src={category.banner || category.image} alt="" className="category-hero-image" sizes="100vw" />
         <div className="category-hero-inner container-shell">
           <nav className="content-page-topline" aria-label={formatStorefrontCopy(copy, "category.breadcrumb", "Breadcrumb")}>
             <Link href="/"><StorefrontText id="category.home" fallback="Home" /></Link><span aria-hidden="true">/</span>

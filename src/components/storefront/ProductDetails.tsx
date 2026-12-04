@@ -9,19 +9,23 @@ import { useStorefront } from "@/features/storefront/StorefrontProvider";
 import { Icon } from "./Icon";
 import { ProductGallery } from "./ProductGallery";
 import { ProductInformation } from "./ProductInformation";
+import { ProductVariantPicker } from "./ProductVariantPicker";
 
 const gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
 
-export function ProductDetails({ product }: { product: StoreProduct }) {
+export function ProductDetails({ product, sharing }: { product: StoreProduct; sharing?: boolean }) {
   const copy = useStorefrontCopy();
   const { addToCart, isWishlisted, toggleWishlist } = useStorefront();
-  const [variantId, setVariantId] = useState(product.variants?.[0]?.id);
+  const [variantId, setVariantId] = useState(product.variants?.find((option) => option.inStock !== false)?.id ?? product.variants?.[0]?.id);
   const variant = product.variants?.find((option) => option.id === variantId);
   const sellingPrice = variant?.price ?? product.price;
-  const canAdd = Number.isFinite(sellingPrice) && sellingPrice >= 0.01 && sellingPrice <= 19.99;
+  const outOfStock = product.inStock === false || variant?.inStock === false;
+  const priceAvailable = Number.isFinite(sellingPrice) && sellingPrice >= 0.01 && sellingPrice <= 19.99;
+  const canAdd = !outOfStock && priceAvailable && (!product.variants?.length || Boolean(variant));
   const category = product.categoryName ?? getCategoryName(product.categorySlug);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [shareStatus, setShareStatus] = useState("");
   const saved = isWishlisted(product.slug);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -33,6 +37,16 @@ export function ProductDetails({ product }: { product: StoreProduct }) {
     addToCart(variant ? `${product.slug}:${variant.id}` : product.slug, quantity);
     setAdded(true);
     feedbackTimer.current = setTimeout(() => setAdded(false), 1800);
+  }
+
+  async function copyProductLink() {
+    const url = new URL(`/products/${encodeURIComponent(product.slug)}`, window.location.origin);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setShareStatus("Link copied.");
+    } catch {
+      setShareStatus(url.href);
+    }
   }
 
   return (
@@ -54,12 +68,13 @@ export function ProductDetails({ product }: { product: StoreProduct }) {
             {category}
           </Link>
           <h1>{product.name}</h1>
+          {product.shortDescription && product.shortDescription !== product.description && <p className="detail-description">{product.shortDescription}</p>}
           {product.reviewCount > 0 && <div className="detail-rating">
             <span className="rating"><Icon name="star" size={15} /> {product.rating}</span>
             <span>{product.reviewCount}{" "}<StorefrontText id="product.happy-reviews" fallback="reviews" /></span>
           </div>}
           <div className="detail-price-row" aria-live="polite" aria-atomic="true">
-            {canAdd ? (
+            {priceAvailable ? (
               <>
                 <strong>{gbp.format(sellingPrice)}</strong>
                 {product.compareAt !== undefined && Number.isFinite(product.compareAt) && product.compareAt > sellingPrice && (
@@ -69,12 +84,8 @@ export function ProductDetails({ product }: { product: StoreProduct }) {
               </>
             ) : <strong><StorefrontText id="product.price-unavailable" fallback="Price unavailable" /></strong>}
           </div>
-          {!!product.variants?.length && (
-            <label className="cms-variant-select"><StorefrontText id="product.option" fallback="Option" /><select value={variantId} onChange={(event) => { setVariantId(Number(event.target.value)); setAdded(false); }}>
-                {product.variants.map((option) => <option value={option.id} key={option.id}>{option.name}</option>)}
-              </select>
-            </label>
-          )}
+          {variant && product.variants && <ProductVariantPicker variants={product.variants} style={product.optionStyle}
+            selected={variant} onSelect={(id) => { setVariantId(id); setAdded(false); }} />}
           <p className="product-quantity-label"><StorefrontText id="product.quantity" fallback="Quantity" /></p>
           <div className="detail-actions">
             <div className="quantity-control" role="group" aria-label={copy("product.quantity", "Quantity")}>
@@ -97,7 +108,7 @@ export function ProductDetails({ product }: { product: StoreProduct }) {
               </button>
             </div>
             <button type="button" className="button button-blue add-to-bag" onClick={addProduct} disabled={!canAdd}>
-              {added ? <StorefrontText id="product.added-to-your-bag" fallback="Added to your bag" /> : <StorefrontText id="product.add-to-bag" fallback="Add to bag" />}
+              {outOfStock ? <StorefrontText id="product.out-of-stock" fallback="Out of stock" /> : added ? <StorefrontText id="product.added-to-your-bag" fallback="Added to your bag" /> : <StorefrontText id="product.add-to-bag" fallback="Add to bag" />}
               <Icon name={added ? "check" : "bag"} size={18} />
             </button>
             <button
@@ -111,7 +122,13 @@ export function ProductDetails({ product }: { product: StoreProduct }) {
             </button>
           </div>
           <span className="sr-only" role="status">{added && <StorefrontText id="product.added-to-your-bag" fallback="Added to your bag" />}</span>
-          <ProductInformation description={product.description} category={category} variant={variant?.name} />
+          {sharing && (
+            <div className="product-share">
+              <button type="button" className="text-link" onClick={copyProductLink}>Copy product link</button>
+              <span role="status">{shareStatus}</span>
+            </div>
+          )}
+          <ProductInformation description={product.description} details={product.details} category={category} variant={product.optionStyle === "simple" ? undefined : variant?.name} />
         </div>
       </div>
     </div>

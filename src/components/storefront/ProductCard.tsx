@@ -49,7 +49,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
         >
           <Icon name="heart" size={18} />
         </button>
-        {needsSelection ? (
+        {product.inStock === false ? <span className="product-label"><StorefrontText id="product.out-of-stock" fallback="Out of stock" /></span> : needsSelection ? (
           <Link href={`/products/${product.slug}`} className="quick-add" aria-label={copy("product-card.choose-options-for-name", "Choose options for {name}", { name: product.name })}>
             <Icon name="arrow-right" size={17} /><span><StorefrontText id="product-card.options" fallback="Options" /></span>
           </Link>

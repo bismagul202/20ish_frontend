@@ -44,7 +44,7 @@ export function filterCatalogue(
       && (!dealsOnly || product.compareAt !== undefined)
       && (!collection || product.collections.includes(collection))
       && (!search || normaliseSearch([
-        product.name, product.description, product.categorySlug, product.categoryName, names.get(product.categorySlug),
+        product.name, product.description, product.categorySlug, product.categoryName, names.get(product.categorySlug), ...(product.tags ?? []),
       ].join(" ")).includes(search));
   });
   if (sort === "price-low" || sort === "price-high") {

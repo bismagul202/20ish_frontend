@@ -1,7 +1,7 @@
 import { StorefrontText } from "@/features/storefront/StorefrontCopy";
 import { managedMetadata } from "@/features/storefront/cms";
 import type { Metadata } from "next";
-import { ContentPage, ManagedContent } from "@/components/storefront/ContentPage";
+import { ContentPage } from "@/components/storefront/ContentPage";
 
 export function generateMetadata(): Promise<Metadata> {
   return managedMetadata("privacy", {
@@ -12,8 +12,8 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default function PrivacyPage() {
   return (
-    <ManagedContent slug="privacy">
-      <ContentPage
+    <ContentPage
+        slug="privacy"
         eyebrow={<StorefrontText id="privacy.your-details-matter" fallback="Your details matter" />}
         title={<StorefrontText id="privacy.privacy-policy" fallback="Privacy Policy" />}
         intro={<StorefrontText id="privacy.this-preview-uses-sample-products-and-does" fallback="This page describes the 20ISH cart, wishlist and contact form." />}
@@ -37,6 +37,5 @@ export default function PrivacyPage() {
           },
         ]}
       />
-    </ManagedContent>
   );
 }

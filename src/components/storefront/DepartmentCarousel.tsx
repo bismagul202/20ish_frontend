@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useStorefrontCopy } from "@/features/storefront/StorefrontCopy";
 import { Icon } from "./Icon";
 
@@ -21,6 +21,7 @@ function moveTrack(track: HTMLUListElement, direction: number, reduceMotion: boo
 
 export function DepartmentCarousel({ children }: { children: ReactNode }) {
   const copy = useStorefrontCopy();
+  const trackId = useId();
   const carousel = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
   const [paused, setPaused] = useState(false);
@@ -65,12 +66,12 @@ export function DepartmentCarousel({ children }: { children: ReactNode }) {
 
   return (
     <div className="department-carousel" ref={carousel}>
-      <ul className="departments-grid" id="department-carousel-track" ref={track}>
+      <ul className="departments-grid" id={trackId} ref={track}>
         {children}
       </ul>
       {overflow && (
         <div className="department-controls">
-          <button type="button" aria-controls="department-carousel-track" onClick={() => move(-1)}
+          <button type="button" aria-controls={trackId} onClick={() => move(-1)}
             aria-label={copy("homepage.categories-previous", "Previous categories")}>
             <span className="department-previous"><Icon name="arrow-right" size={16} /></span>
           </button>
@@ -79,7 +80,7 @@ export function DepartmentCarousel({ children }: { children: ReactNode }) {
               {paused ? copy("homepage.categories-play", "Play") : copy("homepage.categories-pause", "Pause")}
             </button>
           )}
-          <button type="button" aria-controls="department-carousel-track" onClick={() => move(1)}
+          <button type="button" aria-controls={trackId} onClick={() => move(1)}
             aria-label={copy("homepage.categories-next", "Next categories")}>
             <Icon name="arrow-right" size={16} />
           </button>

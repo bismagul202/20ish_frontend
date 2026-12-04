@@ -1,0 +1,91 @@
+.launch-page { background: var(--ivory); color: var(--burgundy); }
+.launch-page-inner { padding-block: clamp(20px, 4vw, 42px) clamp(42px, 7vw, 88px); }
+.launch-page-inner > nav { margin-block-end: 20px; }
+.launch-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  background: var(--burgundy);
+  color: var(--ivory);
+}
+.launch-hero-copy { padding: clamp(28px, 6vw, 84px); align-self: center; }
+.launch-hero h1, .launch-signup h2, .launch-discovery h2, .launch-index h1 {
+  margin: 0;
+  font: 400 clamp(32px, 4.4vw, 62px)/1.04 var(--display-face);
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.launch-hero h1 { margin-block-start: 18px; }
+.launch-hero p { max-width: 58ch; margin: 16px 0; line-height: 1.65; white-space: pre-line; }
+.launch-hero .text-link { display: inline-flex; align-items: center; gap: 8px; margin-block-start: 12px; color: var(--ivory); }
+.launch-hero .text-link:focus-visible { outline-color: var(--focus-ring-inverse); }
+.launch-hero-image { min-height: clamp(230px, 36vw, 510px); }
+.launch-hero-copy:only-child { grid-column: 1 / -1; }
+.launch-badge {
+  display: inline-flex;
+  width: max-content;
+  padding: 6px 11px;
+  border: 1px solid #995965;
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--burgundy);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.launch-estimate { font-size: 14px; }
+.launch-estimate time { font-weight: 650; }
+.launch-signup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 5vw, 60px);
+  padding: clamp(22px, 4vw, 48px);
+  margin-block-start: 24px;
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--white);
+}
+.launch-signup h2 { font-size: clamp(28px, 3.1vw, 42px); }
+.launch-signup p { margin-block: 10px 0; color: var(--muted); }
+.launch-form { display: grid; gap: 12px; }
+.launch-form label { display: grid; gap: 6px; font-size: 14px; }
+.launch-form input[type="email"] { min-width: 0; min-height: 46px; padding: 10px 12px; border: var(--card-border); border-radius: var(--radius-md); background: var(--ivory); color: var(--ink); font-size: 16px; }
+.launch-form .launch-consent { display: flex; align-items: baseline; gap: 8px; }
+.launch-form [type="checkbox"] { accent-color: var(--maroon); }
+.launch-privacy { justify-self: start; font-size: 13px; }
+.launch-form .button { justify-self: start; }
+.launch-discovery { padding-block: clamp(24px, 5vw, 60px); color: var(--burgundy); }
+.launch-discovery h2 { font-size: clamp(30px, 4vw, 52px); }
+.launch-discovery p { margin-block: 8px 0; }
+.launch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: clamp(12px, 2vw, 24px);
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+}
+.launch-tile { display: block; border: var(--card-border); border-radius: var(--card-radius); overflow: hidden; background: var(--white); }
+.launch-tile:hover .launch-tile-name { text-decoration: underline; text-underline-offset: 3px; }
+.launch-tile-media { position: relative; aspect-ratio: 1.2; background: var(--blush); }
+.launch-tile-image { position: absolute; inset: 0; }
+.launch-tile .launch-badge { position: absolute; top: 10px; left: 10px; }
+.launch-tile-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; min-height: 58px; font-size: 15px; font-weight: 650; }
+.launch-tile-name svg { flex: none; }
+.launch-discovery .department-carousel { margin-block-start: 20px; }
+.launch-index header { padding-block-start: clamp(32px, 6vw, 84px); color: var(--burgundy); }
+.launch-index header p { margin-block-end: 0; }
+.launch-index .launch-discovery h2 { font-size: clamp(24px, 3vw, 37px); }
+
+@media (max-width: 740px) {
+  .launch-hero, .launch-signup { grid-template-columns: minmax(0, 1fr); }
+  .launch-hero-image { min-height: clamp(200px, 54vw, 380px); }
+}
+@media (max-width: 540px) {
+  .launch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .launch-tile .launch-badge { top: 7px; left: 7px; font-size: 9px; }
+  .launch-form .button { justify-self: stretch; }
+}

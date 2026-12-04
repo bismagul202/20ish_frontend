@@ -1,7 +1,7 @@
 import { StorefrontText } from "@/features/storefront/StorefrontCopy";
 import { managedMetadata } from "@/features/storefront/cms";
 import type { Metadata } from "next";
-import { ContentPage, ManagedContent } from "@/components/storefront/ContentPage";
+import { ContentPage } from "@/components/storefront/ContentPage";
 
 export function generateMetadata(): Promise<Metadata> {
   return managedMetadata("terms", {
@@ -12,8 +12,8 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default function TermsPage() {
   return (
-    <ManagedContent slug="terms">
-      <ContentPage
+    <ContentPage
+        slug="terms"
         eyebrow={<StorefrontText id="terms.the-important-bits" fallback="The important bits" />}
         title={<StorefrontText id="terms.terms-conditions" fallback="Terms and Conditions" />}
         intro={<StorefrontText id="terms.welcome-to-the-twentyfinds-storefront-preview-this" fallback="Welcome to 20ISH. You can browse our catalogue online." />}
@@ -37,6 +37,5 @@ export default function TermsPage() {
           },
         ]}
       />
-    </ManagedContent>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
+import { CmsLink } from "@/components/storefront/CmsLink";
+
 import { StorefrontText } from "@/features/storefront/StorefrontCopy";
 
-import Link from "next/link";
 import { useEffect } from "react";
 
 export default function ErrorPage({
@@ -23,7 +24,7 @@ export default function ErrorPage({
       <div className="fallback-actions">
         <button type="button" className="button button-dark" onClick={() => retry()}><StorefrontText id="errors.try-again" fallback="Try again" /><span aria-hidden="true">↻</span>
         </button>
-        <Link href="/shop" className="text-link"><StorefrontText id="errors.browse-the-shop" fallback="Browse the shop" />{" "}<span aria-hidden="true">↗</span></Link>
+        <CmsLink linkId="error-shop" href="/shop" className="text-link"><StorefrontText id="errors.browse-the-shop" fallback="Browse the shop" />{" "}<span aria-hidden="true">↗</span></CmsLink>
       </div>
     </div>
   );

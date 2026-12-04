@@ -1,4 +1,6 @@
 "use client";
+import { CmsLink } from "@/components/storefront/CmsLink";
+
 
 import { useRef, type ReactNode } from "react";
 import Link from "next/link";
@@ -143,22 +145,22 @@ export function ShoppingPanel({ mode, products, onNavigate }: {
             </div>
             <div>
               <dt><StorefrontText id="shopping.shipping" fallback="Delivery" /></dt>
-              <dd>Calculated at checkout</dd>
+              <dd><StorefrontText id="shopping.shipping-calculated" fallback="Calculated at checkout" /></dd>
             </div>
           </dl>
           {missingPrice && hasPrice && <p><StorefrontText id="shopping.subtotal-excludes-unavailable" fallback="The subtotal excludes unavailable items." /></p>}
-          <Link href="/shipping" className="text-link" onClick={onNavigate}>
+          <CmsLink linkId="bag-delivery" href="/shipping" className="text-link" onClick={onNavigate}>
             <StorefrontText id="shopping.delivery-information" fallback="View delivery information" /><Icon name="arrow-right" size={15} />
-          </Link>
+          </CmsLink>
           {!missingPrice && <Link href="/checkout" className="button button-blue shopping-checkout" onClick={onNavigate}>
             <StorefrontText id="shopping.checkout" fallback="Checkout" />
           </Link>}
         </div>
       )}
       {!isCart && <p><StorefrontText id="header.your-saved-finds-stay-in-this-browsing" fallback="Your saved finds are kept while you browse 20ISH in this tab." /></p>}
-      <Link href="/shop" className="text-link shopping-continue" onClick={onNavigate}>
+      <CmsLink linkId="bag-continue" href="/shop" className="text-link shopping-continue" onClick={onNavigate}>
         <StorefrontText id="header.continue-shopping" fallback="Continue shopping" /><Icon name="arrow-right" size={16} />
-      </Link>
+      </CmsLink>
     </section>
   );
 }

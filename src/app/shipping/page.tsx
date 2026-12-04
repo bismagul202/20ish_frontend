@@ -38,8 +38,8 @@ export default function ShippingPage() {
           },
         ]}
         links={[
-          { href: "/contact", label: <StorefrontText id="content.contact-us" fallback="Contact us" /> },
-          { href: "/returns", label: <StorefrontText id="shipping.returns-link" fallback="Returns and refunds" /> },
+          { linkId: "shipping-contact", href: "/contact", label: <StorefrontText id="content.contact-us" fallback="Contact us" /> },
+          { linkId: "shipping-returns", href: "/returns", label: <StorefrontText id="shipping.returns-link" fallback="Returns and refunds" /> },
         ]}
       />
   );
