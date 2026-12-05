@@ -1,0 +1,24 @@
+.cms-preview { min-height: 100vh; background: #faf7f2; color: #261b20; font-family: Arial, sans-serif; }
+.cms-preview a { color: inherit; }
+.cms-preview button, .cms-preview input, .cms-preview select { font: inherit; }
+.cms-login { max-width: 420px; margin: 0 auto; padding: 60px 24px; }
+.cms-login label { display: block; margin: 20px 0; }
+.cms-login input { display: block; width: 100%; padding: 12px; margin-top: 6px; border: 1px solid #d8c3c5; border-radius: 5px; }
+.cms-preview button { padding: 10px 16px; border: 1px solid #d8c3c5; border-radius: 6px; background: white; cursor: pointer; }
+.cms-shell { display: flex; min-height: 100vh; }
+.cms-shell aside { width: 260px; flex-shrink: 0; background: #480b1b; color: #fff; padding: 28px 20px; }
+.cms-shell aside h3 { font-size: 14px; margin-top: 28px; }
+.cms-shell aside a { display: block; padding: 12px; text-decoration: none; }
+.cms-main { flex: 1; min-width: 0; padding: 0 40px 40px; }
+.cms-main > header { padding: 24px 0; display: flex; justify-content: space-between; }
+.cms-hero { background: #570b20; color: white; padding: 50px; border-radius: 16px; }
+.cms-hero h1 { font: 60px Georgia, serif; margin: 0; }
+.cms-hero p { line-height: 1.5; margin: 20px 0 30px; }
+.cms-hero a { display: inline-block; padding: 12px 16px; border: 1px solid white; border-radius: 8px; text-decoration: none; }
+.cms-data-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 40px; }
+.cms-data-bar h2 { font: 28px Georgia, serif; }
+.cms-data-bar select { padding: 10px; }
+.cms-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.cms-metrics > div { background: white; border: 1px solid #eadbdb; padding: 24px; border-radius: 12px; }
+.cms-metrics span { display: block; font: 44px Georgia, serif; color: #91002c; margin-top: 14px; }
+@media (max-width: 800px) { .cms-shell { display: block; } .cms-shell aside { width: auto; } .cms-main { padding: 0 20px 30px; } .cms-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cms-hero { padding: 28px; } .cms-hero h1 { font-size: 40px; } }

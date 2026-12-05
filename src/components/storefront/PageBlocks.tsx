@@ -29,3 +29,4 @@ export async function PageBlocks({ page }: { page?: CmsPage }) {
     </div>
   );
 }
+
