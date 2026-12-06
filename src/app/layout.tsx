@@ -135,6 +135,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={storefrontBrand.locale}
       className={`${geistSans.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
     >
       <body className="min-h-full flex flex-col">
         <Suspense fallback={null}><RequestTimeMetadata /></Suspense>

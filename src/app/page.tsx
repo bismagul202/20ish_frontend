@@ -33,6 +33,7 @@ function ProductSection({
   emptyMessage,
   className = "",
   section,
+  showExploreMore = false,
 }: {
   eyebrow: ReactNode;
   title: ReactNode;
@@ -43,6 +44,7 @@ function ProductSection({
   emptyMessage?: ReactNode;
   className?: string;
   section: HomepageSection;
+  showExploreMore?: boolean;
 }) {
   if (!collection.length && !emptyMessage) return null;
 
@@ -54,7 +56,7 @@ function ProductSection({
           <h2>{section.title ?? title}</h2>
           <p>{section.description ?? description}</p>
         </div>
-        {section.button_link_type !== "none" && <Link href={section.button_url ?? href} className="text-link">
+        {!showExploreMore && section.button_link_type !== "none" && <Link href={section.button_url ?? href} className="text-link">
           {section.button_label ?? linkText} <Icon name="arrow-right" size={16} />
         </Link>}
       </div>
@@ -62,6 +64,10 @@ function ProductSection({
       {collection.length > 0
         ? <SectionProductDisplay products={collection} carousel={section.display === "carousel"} />
         : <p className="home-collection-empty">{emptyMessage}</p>}
+      {showExploreMore && section.button_link_type !== "none" && <Link href={section.button_url ?? href} className="button button-dark home-section-explore">
+        <StorefrontText id="homepage.explore-more" fallback="Explore more" />
+        <Icon name="arrow-right" size={16} />
+      </Link>}
     </section>
   );
 }
@@ -214,9 +220,10 @@ async function HomeContent({ searchParams }: HomeProps) {
         description={<StorefrontText id="homepage.trending-description" fallback="A selection of standout finds from across the shop." />}
         href="/shop"
         linkText={<StorefrontText id="homepage.browse-all-finds" fallback="Browse all finds" />}
-        collection={selectedProducts(section, trending, 4)}
+        collection={selectedProducts(section, trending, 3).slice(0, 3)}
         emptyMessage={<StorefrontText id="homepage.trending-empty" fallback="There are no trending finds to show yet." />}
         className="home-trending"
+        showExploreMore
       />
     ),
     "new-arrivals": (section: HomepageSection) => (
@@ -227,9 +234,10 @@ async function HomeContent({ searchParams }: HomeProps) {
         description={<StorefrontText id="homepage.fresh-finds-for-your-home-your-plans" fallback="Fresh finds for your home, your plans and all the in-between." />}
         href={newIn.href}
         linkText={<StorefrontText id="homepage.shop-new-arrivals" fallback="Shop new arrivals" />}
-        collection={selectedProducts(section, newArrivals, 6)}
+        collection={selectedProducts(section, newArrivals, 3).slice(0, 3)}
         emptyMessage={<StorefrontText id="homepage.new-arrivals-empty" fallback="There are no new arrivals to show yet." />}
         className="home-new-arrivals"
+        showExploreMore
       />
     ),
     signature: (section: HomepageSection) => (

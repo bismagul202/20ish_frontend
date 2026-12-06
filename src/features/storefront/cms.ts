@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getCmsPreview } from "./cms-preview";
 import { cache } from "react";
+import { cacheLife } from "next/cache";
 import { categories, products, type StoreCategory, type StoreProduct } from "./data";
 import type { UpcomingCategory } from "./category-launch";
 
@@ -83,16 +84,30 @@ type Storefront = {
 };
 
 export const getPublishedStorefront = cache(async (): Promise<Storefront> => {
+  "use cache";
+  cacheLife("minutes");
+
   const laravelOrigin = process.env.LARAVEL_ORIGIN || "http://localhost:8000";
   const endpoint = process.env.STOREFRONT_CMS_URL
     || new URL("/api", laravelOrigin).href;
 
-  const response = await fetch(new URL("storefront", endpoint.replace(/\/?$/, "/")), {
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) throw new Error("The storefront CMS is unavailable.");
-  const storefront: Storefront = await response.json();
+  let storefront: Storefront;
+  try {
+    const response = await fetch(new URL("storefront", endpoint.replace(/\/?$/, "/")), {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error("The storefront CMS is unavailable.");
+    storefront = await response.json();
+  } catch (error) {
+    console.error("Unable to load the storefront CMS", error);
+    storefront = {
+      categories: [],
+      products: [],
+      banners: [],
+      pages: [],
+      copy: {},
+    };
+  }
   if (process.env.STOREFRONT_PREVIEW_CATALOG !== "true" || storefront.products.length) {
     return storefront;
   }
