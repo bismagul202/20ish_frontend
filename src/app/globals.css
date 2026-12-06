@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../../backend";
+@source not "../../.backups";
 
 :root {
   --maroon: #800020;

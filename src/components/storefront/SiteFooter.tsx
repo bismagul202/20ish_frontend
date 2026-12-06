@@ -55,7 +55,7 @@ export function SiteFooter({ pages, categories, copy, logo, settings, paymentIco
       <div className="footer-main container-shell">
         <div className="footer-brand">
           <Link href="/" className="brand-lockup" aria-label={text("footer.brand-home", `${name} home`)}>
-            <BrandLogo copyId="footer.twentyfinds" size={128} src={logo} name={name} width={Number(builder ? builder.footer_logo_width : settings?.footer_logo_width) || undefined} />
+            <BrandLogo copyId="footer.twentyfinds" size={128} src={logo} name={name} width={Number(settings?.footer_logo_width ?? builder?.footer_logo_width) || undefined} />
           </Link>
           <div className="footer-brand-copy">
             <p>{(builder ? builder.tagline : settings?.tagline ?? footerCopy?.title) ?? <StorefrontText id="footer.everyday-finds-for-a-life-well-lived" fallback={storefrontBrand.secondaryTagline} />}</p>

@@ -5,7 +5,6 @@ const laravelOrigin = new URL(process.env.LARAVEL_ORIGIN || "http://localhost:80
 const nextConfig: NextConfig = {
   async rewrites() {
     return [
-      { source: "/admin/:path*", destination: `${laravelOrigin}/admin/:path*` },
       { source: "/api/:path*", destination: `${laravelOrigin}/api/:path*` },
       { source: "/cms-dashboard.css", destination: `${laravelOrigin}/cms-dashboard.css` },
       { source: "/cms-page-builder.css", destination: `${laravelOrigin}/cms-page-builder.css` },

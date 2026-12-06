@@ -239,7 +239,10 @@ export function SiteHeader({ announcement, logo, categories, hasUpcomingCategori
   </>;
   const name = builder?.name ?? settings?.name ?? storefrontBrand.name;
   const announcementUrl = builder ? builder.href : settings?.announcement_url;
-  const logoWidth = Number(builder ? builder.header_logo_width : settings?.header_logo_width) || undefined;
+  const logoWidth = Number(settings?.header_logo_width ?? builder?.header_logo_width) || undefined;
+  const mobileLogo = settings && Object.hasOwn(settings, "header_logo")
+    ? settings.header_logo ?? ""
+    : builder?.mobile_logo || logo;
 
   return (
     <header className="site-header" onKeyDown={(event) => {
@@ -417,7 +420,7 @@ export function SiteHeader({ announcement, logo, categories, hasUpcomingCategori
         <div className="storefront-drawer-inner">
           <div className="storefront-drawer-header">
             <Link href="/" className="brand-lockup" onClick={closeMenus} aria-label={copy("header.twentyfinds-home", `${name} home`)}>
-              <BrandLogo copyId="header.twentyfinds" src={builder?.mobile_logo || logo} name={name} width={logoWidth} />
+              <BrandLogo copyId="header.twentyfinds" src={mobileLogo} name={name} width={logoWidth} />
             </Link>
             <button type="button" className="icon-button drawer-close" aria-label={copy("header.close-menu", "Close menu")} onClick={() => drawer.current?.close()}>
               <Icon name="close" size={22} />

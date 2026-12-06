@@ -6,6 +6,9 @@ export type WebsiteSettings = {
   primary_color?: string | null;
   secondary_color?: string | null;
   font?: "system" | "serif" | null;
+  header_logo?: string | null;
+  footer_logo?: string | null;
+  favicon?: string | null;
   header_logo_width?: string | number | null;
   footer_logo_width?: string | number | null;
   announcement_visible?: boolean;

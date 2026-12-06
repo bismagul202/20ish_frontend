@@ -14,6 +14,8 @@ import { Icon } from "@/components/storefront/Icon";
 import { SiteHeader } from "@/components/storefront/SiteHeader";
 import { RouteSkeleton } from "@/components/storefront/RouteSkeleton";
 import { StorefrontProvider } from "@/features/storefront/StorefrontProvider";
+import { RouteShell } from "@/components/storefront/RouteShell";
+import { connection } from "next/server";
 import "./globals.css";
 import "./storefront-design.css";
 
@@ -22,13 +24,19 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+async function RequestTimeMetadata() {
+  await connection();
+  return null;
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const { copy, banners, websiteSettings, storefrontBuilders, globalSettings, storefrontUrl } = await getPublishedStorefront().catch(() => ({
     copy: {}, banners: [], websiteSettings: null, storefrontBuilders: undefined, globalSettings: undefined, storefrontUrl: undefined,
   }));
   const header = storefrontBuilders?.header?.find(({ type }) => type === "native-header");
   const footer = storefrontBuilders?.footer?.find(({ type }) => type === "native-footer");
-  const icon = header?.favicon ?? bannerImage(banners, "site-icon");
+  const hasManagedFavicon = Object.hasOwn(websiteSettings ?? {}, "favicon");
+  const icon = hasManagedFavicon ? websiteSettings?.favicon ?? undefined : header?.favicon ?? bannerImage(banners, "site-icon");
   const text = (id: string, fallback: string) => formatStorefrontCopy(copy, id, fallback);
   const managedName = header?.name ?? websiteSettings?.name;
   const tagline = footer?.tagline ?? websiteSettings?.tagline;
@@ -70,11 +78,16 @@ async function StorefrontShell({ children }: { children: React.ReactNode }) {
   const shellCopy = { ...copy, ...builderWording(header), ...builderWording(footer) };
   const announcement = pages.find((page) => page.slug === "site-announcement");
   const logo = bannerImage(banners, "site-logo");
+  const headerLogo = Object.hasOwn(websiteSettings ?? {}, "header_logo")
+    ? websiteSettings?.header_logo ?? ""
+    : header?.logo ?? logo;
 
   const paymentIcons = [1, 2, 3, 4].flatMap((position) =>
     banners.find(({ placement }) => placement === `footer-payment-${position}`) ?? [],
   );
-  const footerLogo = bannerImage(banners, "footer-logo") || logo;
+  const footerLogo = Object.hasOwn(websiteSettings ?? {}, "footer_logo")
+    ? websiteSettings?.footer_logo ?? ""
+    : footer?.logo ?? (bannerImage(banners, "footer-logo") || logo);
   const style = {
     "--burgundy": websiteSettings?.primary_color ?? undefined,
     "--blue": websiteSettings?.secondary_color ?? undefined,
@@ -94,7 +107,7 @@ async function StorefrontShell({ children }: { children: React.ReactNode }) {
           <SiteHeader
             announcement={announcement}
             settings={websiteSettings}
-            logo={header?.logo ?? logo}
+            logo={headerLogo}
             builder={header}
             navigation={builders.navigation}
             promotions={builders.header?.filter(({ type }) => type === "promotion")}
@@ -105,7 +118,7 @@ async function StorefrontShell({ children }: { children: React.ReactNode }) {
             }))}
           />
           <main id="main-content" className="site-main" tabIndex={-1}>{children}</main>
-          <SiteFooter pages={pages} categories={categories} copy={shellCopy} logo={footer?.logo ?? footerLogo} settings={{ ...websiteSettings, email: storefront?.businessEmails?.hello }} paymentIcons={paymentIcons} builder={footer ? { ...footer, email: storefront?.businessEmails?.hello } : undefined} builderItems={builders.footer} />
+          <SiteFooter pages={pages} categories={categories} copy={shellCopy} logo={footerLogo} settings={{ ...websiteSettings, email: storefront?.businessEmails?.hello }} paymentIcons={paymentIcons} builder={footer ? { ...footer, email: storefront?.businessEmails?.hello } : undefined} builderItems={builders.footer} />
           <a className="whatsapp-float" href={whatsappHref(copy)}
             aria-label={formatStorefrontCopy(copy, "contact.whatsapp-floating", "Chat with 20ISH on WhatsApp")}
             target="_blank" rel="noopener noreferrer">
@@ -124,8 +137,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <Suspense fallback={null}><RequestTimeMetadata /></Suspense>
         <Suspense fallback={<main id="main-content" className="site-main" tabIndex={-1}><RouteSkeleton /></main>}>
-          <StorefrontShell>{children}</StorefrontShell>
+          <RouteShell storefront={<StorefrontShell>{children}</StorefrontShell>}>{children}</RouteShell>
         </Suspense>
       </body>
     </html>
