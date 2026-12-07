@@ -3,7 +3,7 @@ import { StorefrontText, useStorefrontCopy } from "@/features/storefront/Storefr
 
 import Link from "next/link";
 import { useState } from "react";
-import { getProductCardImage, getProductPrice, type StoreProduct } from "@/features/storefront/data";
+import { getProductCardImage, getProductCardVideo, getProductPrice, videoSourceType, type StoreProduct } from "@/features/storefront/data";
 import { useStorefront } from "@/features/storefront/StorefrontProvider";
 import { Icon } from "./Icon";
 import { ImageCanvas } from "./ImageCanvas";
@@ -18,6 +18,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
   const needsSelection = (product.variants?.length ?? 0) > 1;
   const price = getProductPrice(product);
   const cardImage = getProductCardImage(product);
+  const cardVideo = getProductCardVideo(product);
 
   function addProduct() {
     addToCart(defaultVariant ? `${product.slug}:${defaultVariant.id}` : product.slug);
@@ -40,6 +41,10 @@ export function ProductCard({ product }: { product: StoreProduct }) {
               className="product-photo"
               sizes="(max-width: 680px) 50vw, (max-width: 1000px) 34vw, 420px"
             />
+          ) : cardVideo ? (
+            <video className="product-photo product-card-video" muted playsInline preload="metadata" aria-hidden="true">
+              <source src={cardVideo} type={videoSourceType(cardVideo)} />
+            </video>
           ) : (
             <div className="product-photo product-photo-fallback" aria-hidden="true">
               <StorefrontText id="product-card.image-unavailable" fallback="Image unavailable" />

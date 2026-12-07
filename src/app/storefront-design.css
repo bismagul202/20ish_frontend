@@ -183,6 +183,7 @@
 .category-circle-image { border-radius: 48% 48% 3px 3px; }
 .product-image-wrap { border-radius: var(--radius-sm); background: var(--card-media); }
 .product-photo { transition: transform 650ms var(--storefront-ease); }
+.product-card-video { display: block; width: 100%; object-fit: cover; }
 .product-card:hover .product-photo, .product-card:focus-within .product-photo { transform: scale(1.055); }
 .wishlist-button, .quick-add { transition: background-color 220ms ease, color 220ms ease, transform 220ms var(--storefront-ease); }
 .quick-add.is-added { background: var(--burgundy); color: #fff6ec; }

@@ -72,6 +72,12 @@ export function getProductCardImage(product: StoreProduct) {
   return product.image;
 }
 
+export function getProductCardVideo(product: StoreProduct) {
+  const video = product.images?.find((media) => media.src && isVideoMedia(media))?.src;
+  if (video) return video;
+  return product.image && isVideoMedia({ src: product.image, alt: "" }) ? product.image : "";
+}
+
 const unsplash = (id: string, width = 900) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
 
