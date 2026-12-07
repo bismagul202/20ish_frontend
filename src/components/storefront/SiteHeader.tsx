@@ -386,12 +386,6 @@ export function SiteHeader({ announcement, logo, categories, hasUpcomingCategori
         )}
       </div>
 
-      <div className="mobile-partnership-nav">
-        <Link href={partnership.href} className="partnership-tab" aria-current={pathname === partnership.href ? "page" : undefined} onClick={closeMenus}>
-          <StorefrontText id="header.partner-with-us" fallback="Partner with Us" /><Icon name="arrow-right" size={15} />
-        </Link>
-      </div>
-
       {searchOpen && (
         <div className="header-search-panel" id="storefront-search-panel">
           <form onSubmit={submitSearch} role="search" className="container-shell">
