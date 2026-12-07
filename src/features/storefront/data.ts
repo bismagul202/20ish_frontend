@@ -21,6 +21,12 @@ export type StoreVariant = {
   options?: Partial<Record<"design" | "color" | "color_hex" | "size", string>>;
 };
 
+export type StoreProductMedia = {
+  src: string;
+  alt: string;
+  type?: "image" | "video";
+};
+
 export type StoreProduct = {
   slug: string;
   name: string;
@@ -33,7 +39,7 @@ export type StoreProduct = {
   reviewCount: number;
   categoryName?: string;
   tags?: string[];
-  images?: { src: string; alt: string }[];
+  images?: StoreProductMedia[];
   inStock?: boolean;
   variants?: StoreVariant[];
   optionStyle?: ProductOptionStyle | null;
@@ -44,6 +50,27 @@ export type StoreProduct = {
   collections: ("trending" | "bestseller" | "new")[];
   description: string;
 };
+
+export function isVideoMedia(media: StoreProductMedia) {
+  const path = media.src.split(/[?#]/, 1)[0].toLowerCase();
+  return media.type === "video" || /\.(mp4|webm|mov)$/.test(path);
+}
+
+export function videoSourceType(src: string) {
+  const path = src.split(/[?#]/, 1)[0].toLowerCase();
+  if (path.endsWith(".mp4")) return "video/mp4";
+  if (path.endsWith(".webm")) return "video/webm";
+  if (path.endsWith(".mov")) return "video/quicktime";
+  return undefined;
+}
+
+export function getProductCardImage(product: StoreProduct) {
+  const image = product.images?.find((media) => media.src && !isVideoMedia(media))?.src;
+  if (image) return image;
+  if (product.images?.some(isVideoMedia)) return "";
+  if (!product.image || isVideoMedia({ src: product.image, alt: "" })) return "";
+  return product.image;
+}
 
 const unsplash = (id: string, width = 900) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;

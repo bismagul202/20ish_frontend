@@ -3,7 +3,7 @@ import { StorefrontText, useStorefrontCopy } from "@/features/storefront/Storefr
 
 import Link from "next/link";
 import { useState } from "react";
-import { getProductPrice, type StoreProduct } from "@/features/storefront/data";
+import { getProductCardImage, getProductPrice, type StoreProduct } from "@/features/storefront/data";
 import { useStorefront } from "@/features/storefront/StorefrontProvider";
 import { Icon } from "./Icon";
 import { ImageCanvas } from "./ImageCanvas";
@@ -17,6 +17,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
   const defaultVariant = product.variants?.[0];
   const needsSelection = (product.variants?.length ?? 0) > 1;
   const price = getProductPrice(product);
+  const cardImage = getProductCardImage(product);
 
   function addProduct() {
     addToCart(defaultVariant ? `${product.slug}:${defaultVariant.id}` : product.slug);
@@ -32,12 +33,18 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           className="product-image-link"
           aria-label={copy("product-card.view-name", "View {name}", { name: product.name })}
         >
-          <ImageCanvas
-            src={product.image}
-            alt=""
-            className="product-photo"
-            sizes="(max-width: 680px) 50vw, (max-width: 1000px) 34vw, 420px"
-          />
+          {cardImage ? (
+            <ImageCanvas
+              src={cardImage}
+              alt=""
+              className="product-photo"
+              sizes="(max-width: 680px) 50vw, (max-width: 1000px) 34vw, 420px"
+            />
+          ) : (
+            <div className="product-photo product-photo-fallback" aria-hidden="true">
+              <StorefrontText id="product-card.image-unavailable" fallback="Image unavailable" />
+            </div>
+          )}
         </Link>
         {product.label && <span className="product-label">{product.label}</span>}
         <button
