@@ -1,3 +1,6 @@
-import { AdminApp } from "@/components/admin/AdminApp";
+import { redirect } from "next/navigation";
 
-export default function AdminPage() { return <AdminApp />; }
+export default function AdminPage() {
+  const backendAdminUrl = new URL("/admin", process.env.LARAVEL_ORIGIN || "http://localhost:8000");
+  redirect(backendAdminUrl.href);
+}
